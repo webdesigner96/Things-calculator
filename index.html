@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="az">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CALCULATOR | Xərc hesablayıcı</title>
+<style>
+:root{color-scheme:light;--bg:#f3f5f8;--card:#fff;--text:#172033;--muted:#64748b;--border:#dbe2eb;--field:#f8fafc;--accent:#2563eb;--soft:#eff6ff;--danger:#b91c1c}
+body.dark{color-scheme:dark;--bg:#101827;--card:#1e293b;--text:#f1f5f9;--muted:#a8b5c6;--border:#475569;--field:#111827;--accent:#60a5fa;--soft:#1c3554;--danger:#fca5a5}
+*{box-sizing:border-box}body{margin:0;padding:22px 12px;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,Segoe UI,Arial,sans-serif}.wrap{max-width:760px;margin:auto}.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}h1{font-size:26px;margin:0;letter-spacing:.04em}.sub{color:var(--muted);margin:4px 0 0;font-size:14px}.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 8px 25px #0000000b}.title{font-size:16px;font-weight:700;margin-bottom:15px}.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,155px) 42px;gap:9px;margin:0 0 10px;align-items:center}input{min-width:0;width:100%;border:1px solid var(--border);background:var(--field);color:var(--text);border-radius:9px;padding:12px;font:inherit}input[type=number]{text-align:right}input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button{border:1px solid var(--border);border-radius:9px;padding:11px 13px;font:600 14px system-ui,Arial;cursor:pointer;background:var(--field);color:var(--text)}button:disabled{opacity:.5;cursor:not-allowed}.remove{color:var(--danger);font-size:20px;padding:8px 0}.add{width:100%;background:var(--soft);color:var(--accent);border-color:transparent;margin-top:7px}.total{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--soft);border-radius:12px;padding:20px;margin-top:22px}.total strong{font-size:clamp(23px,5vw,34px);overflow-wrap:anywhere;text-align:right}.actions{display:flex;gap:10px;margin-top:16px}.actions button{flex:1}.primary{background:#2563eb;color:white;border-color:#2563eb}.hint{color:var(--muted);font-size:12px;text-align:center;margin-top:18px}.error{color:var(--danger);font-size:13px;min-height:19px;margin:10px 0 0}@media(max-width:480px){.card{padding:15px}.row{grid-template-columns:minmax(0,1fr) 100px 36px;gap:6px}.row input{padding:10px 7px}.actions{flex-direction:column}h1{font-size:21px}.header button{padding:9px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="header"><div><h1>CALCULATOR</h1><p class="sub">Xərc və məbləğlərin idarə edilməsi</p></div><button id="theme" type="button">🌙 Gecə</button></header>
+<section class="card"><div class="title">Xərc kateqoriyaları</div><div id="list"></div><button id="add" class="add" type="button">+ Yeni kateqoriya əlavə et</button><div class="total"><span>Ümumi nəticə</span><strong id="total" aria-live="polite">0</strong></div><p id="error" class="error" role="status"></p><div class="actions"><button id="export" class="primary" type="button">CSV yüklə</button><button id="reset" type="button">İlkin vəziyyətə qaytar</button></div></section>
+<p class="hint">Dəyişikliklər bu brauzerdə saxlanılır. İnternet tələb olunmur.</p>
+</main>
+<script>
+(function(){
+'use strict';
+var KEY='calc-fixed-categories-v1', THEME='calc-fixed-theme-v1';
+var defaults=[{id:1,name:'Beton',amount:0},{id:2,name:'Metal',amount:0},{id:3,name:'Qum',amount:0},{id:4,name:'Sement',amount:0}];
+var items=defaults.map(function(x){return Object.assign({},x)});
+var list=document.getElementById('list'), total=document.getElementById('total'), error=document.getElementById('error');
+function store(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function restore(){try{var data=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(data)&&data.length<=500&&data.every(function(x){return x&&Number.isSafeInteger(x.id)&&x.id>0&&typeof x.name==='string'&&x.name.length<=80&&typeof x.amount==='number'&&Number.isFinite(x.amount)&&x.amount>=0&&x.amount<=1e12})){items=data}}catch(e){}}
+function valid(){return Array.from(list.querySelectorAll('input[data-amount]')).every(function(el){var v=el.value.trim(),n=Number(v);return v!==''&&Number.isFinite(n)&&n>=0&&n<=1e12})}
+function recalc(){var ok=valid();total.textContent=ok?items.reduce(function(s,x){return s+x.amount},0).toLocaleString('az-AZ',{maximumFractionDigits:2}):'—';error.textContent=ok?'':'Düzgün, mənfi olmayan məbləğ daxil edin.';document.getElementById('export').disabled=!ok;return ok}
+function render(){list.replaceChildren();items.forEach(function(item){var row=document.createElement('div');row.className='row';var name=document.createElement('input');name.type='text';name.maxLength=80;name.placeholder='Kateqoriya adı';name.value=item.name;name.setAttribute('aria-label','Kateqoriya adı');name.addEventListener('input',function(){item.name=name.value;amount.setAttribute('aria-label',(item.name||'Kateqoriya')+' məbləği');store()});var amount=document.createElement('input');amount.type='number';amount.min='0';amount.max='1000000000000';amount.step='any';amount.inputMode='decimal';amount.value=item.amount;amount.dataset.amount='1';amount.setAttribute('aria-label',(item.name||'Kateqoriya')+' məbləği');amount.addEventListener('input',function(){var raw=amount.value.trim(),n=Number(raw);if(raw!==''&&Number.isFinite(n)&&n>=0&&n<=1e12){item.amount=n;store()}recalc()});var del=document.createElement('button');del.type='button';del.className='remove';del.textContent='×';del.setAttribute('aria-label',(item.name||'Kateqoriya')+' sil');del.addEventListener('click',function(){items=items.filter(function(x){return x.id!==item.id});store();render()});row.append(name,amount,del);list.appendChild(row)});recalc()}
+document.getElementById('add').addEventListener('click',function(){if(!recalc())return;if(items.length>=500){error.textContent='Ən çox 500 kateqoriya əlavə etmək olar.';return}var id=items.reduce(function(m,x){return Math.max(m,x.id)},0)+1;items.push({id:id,name:'',amount:0});store();render();var names=list.querySelectorAll('input[type=text]');names[names.length-1].focus()});
+document.getElementById('reset').addEventListener('click',function(){if(!confirm('Bütün kateqoriyalar və məbləğlər ilkin vəziyyətə qaytarılsın?'))return;items=defaults.map(function(x){return Object.assign({},x)});store();render()});
+document.getElementById('export').addEventListener('click',function(){if(!recalc())return;function csv(s){return '"'+String(s).replace(/"/g,'""')+'"'}var sum=items.reduce(function(s,x){return s+x.amount},0);var lines=['Kateqoriya,Məbləğ'].concat(items.map(function(x){return csv(x.name)+','+x.amount}));lines.push('Nəticə,'+sum);var blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Calc_results.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000)});
+function theme(mode){document.body.classList.toggle('dark',mode==='dark');document.getElementById('theme').textContent=mode==='dark'?'☀️ Gündüz':'🌙 Gecə'}
+document.getElementById('theme').addEventListener('click',function(){var mode=document.body.classList.contains('dark')?'light':'dark';theme(mode);try{localStorage.setItem(THEME,mode)}catch(e){}});
+restore();var mode='light';try{mode=localStorage.getItem(THEME)||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}theme(mode);render();
+})();
+</script>
+</body>
+</html>
